@@ -1,40 +1,44 @@
+from pathlib import Path
+
 from engine_schema.generate import generate
 import shared.resource_handler as rs
-from ._modules import configure as modules_configure
-from ._modules import get_args as modules_get_args
 from shared.default_settings import Constants as DefaultSettings
+from ._types import update_types_file
 
-
-DEFAULT_ECS_VERSION = 'v8.17.0'
 DEFAULT_INDEXER_DIR = '/etc/filebeat/'
 DEFAULT_FIELDS_DIR = '/home/vagrant/engine/wazuh/src/engine/ruleset/schemas/'
 
 
 def run(args, resource_handler: rs.ResourceHandler):
+    """Execute the integrate sub-command, applying the schema to an Engine instance."""
 
-    ecs_version = args['ecs_version']
+    wcs_path = args['wcs_path']
+    allowed_fields_path = args['allowed_fields_path']
     api_socket = args['api_sock']
     indexer_path = args['indexer_dir']
-    fields_path = args['schema_dir']
-    modules = modules_get_args(args)
-    jproperties, jmappings, jlogpar, jengine = generate(
-        ecs_version, modules, resource_handler)
+    fields_dir = Path(args['schema_dir'])
+    types_output = args.get('types_output')
+
+    decoder_fields_schema, rule_fields_schema, jmappings, jlogpar, jengine = generate(
+        wcs_path, resource_handler, allowed_fields_path)
 
     # Apply changes to Engine instance
     print(f'Overriding wazuh-template.json in {indexer_path}...')
     resource_handler.save_file(
         indexer_path, 'wazuh-template', jmappings, rs.Format.JSON)
     # Update logpar_types in the catalog
-    print(f'Updating logpar configuration...')
+    print('Updating logpar configuration...')
     resource_handler.update_catalog_file(
         api_socket, 'schema', 'schema/wazuh-logpar-types/0', jlogpar, rs.Format.JSON)
     # Update schema
     # TODO Update in catalog also when the Engine is updated to handle schemas
-    print(f'Overriding fields.json in {fields_path}...')
+    print(f'Overriding fields.json in {fields_dir}...')
     resource_handler.save_file(
-        fields_path, 'fields', jproperties, rs.Format.JSON)
+        str(fields_dir), 'fields', decoder_fields_schema, rs.Format.JSON)
+    if types_output is not None:
+        update_types_file(jmappings, types_output)
     # Update engine-schema in the catalog
-    print(f'Updating engine-schema configuration...')
+    print('Updating engine-schema configuration...')
     resource_handler.update_catalog_file(
         api_socket, 'schema', 'schema/engine-schema/0', jengine, rs.Format.JSON)
 
@@ -45,16 +49,16 @@ def run(args, resource_handler: rs.ResourceHandler):
 
 
 def configure(subparsers):
-    """Configure the console arguments of the generate sub-command
+    """Configure the console arguments of the integrate sub-command."""
 
-    Args:
-        subparsers (_SubParsersAction): argparser subparser object in which this sub-command is added
-    """
     parser_integrate = subparsers.add_parser(
         'integrate', help='Generate the schema and associated configuration and apply them to an Engine instance')
 
-    parser_integrate.add_argument('--ecs-version', type=str, default=DEFAULT_ECS_VERSION,
-                                  help=f'[default="{DEFAULT_ECS_VERSION}"] ECS version to use for the schema generation')
+    parser_integrate.add_argument('--wcs-path', type=str, required=True,
+                                  help='Path to the Wazuh Common Schema (wcs_flat.yml) YAML file.')
+
+    parser_integrate.add_argument('--allowed-fields-path', type=str, required=True,
+                                  help='Path to the allowed fields JSON file used to filter the generated schema.')
 
     parser_integrate.add_argument('--api-sock', type=str, default=DefaultSettings.SOCKET_PATH,
                                   help=f'[default="{DefaultSettings.SOCKET_PATH}"] Engine instance API socket path')
@@ -65,7 +69,7 @@ def configure(subparsers):
     parser_integrate.add_argument('--schema-dir', type=str, default=DEFAULT_FIELDS_DIR,
                                   help=f'[default="{DEFAULT_FIELDS_DIR}"] Path to the director where the fields.json schema file is located')
 
-    integrate_subparsers = parser_integrate.add_subparsers(title='subcommands')
-    modules_configure(integrate_subparsers)
+    parser_integrate.add_argument('--types-output', type=Path, default=None,
+                                  help='Optional path to write the list of ECS field types.')
 
     parser_integrate.set_defaults(func=run)
