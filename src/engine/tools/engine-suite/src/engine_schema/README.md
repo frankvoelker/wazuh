@@ -4,8 +4,6 @@ The engine uses a schema to define and standardize the structure of the data it 
 1. [Directory structure](#directory-structure)
 2. [Install](#install)
 3. [Usage](#usage)
-    1. [Generate](#generate)
-    2. [Integrate](#integrate)
 
 ## Install
 The script is packaged along the engine-suite python packaged, to install simply run:
@@ -19,28 +17,20 @@ engine-schema --version
 
 ## Usage
 ```bash
-$ engine-schema --help
-usage: engine-schema [-h] [--version] {generate,integrate} ...
+╰─# engine-schema --help
+usage: engine-schema [-h] [--version] {generate} ...
 
 options:
   -h, --help            show this help message and exit
   --version             show program's version number and exit
 
 subcommands:
-  {generate,integrate}
+  {generate}
     generate            Generate the schema and associated configuration
-    integrate           Generate the schema and associated configuration and apply them to an Engine
-                        instance
 ```
 
-The tool has two subcommands:
-- generate: Generates the associated files to be updated manually (intended for contributing).
-- integrate: Automatically replaces the schema configuration files on the current Wazuh manager installation.
-
-### Generate
-
 ```bash
-╰─# engine-schema generate --help
+$ engine-schema generate --help
 usage: engine-schema generate [-h] --wcs-path WCS_FILE_PATH [--output-dir OUTPUT_DIR] --allowed-fields-path ALLOWED_FIELDS_PATH
                               [--types-output TYPES_OUTPUT]
 
@@ -76,7 +66,6 @@ Success.
 ```
 It will output the following files under the specified directory (working directory by default):
 - `engine-schema.json`: Schema configuration for the engine module.
-- `fields.json`: Contains the Visual Code schema for the assets.
 - `fields_decoder.json`: Contains the Visual Code schema for the decoders.
 - `fields_rule.json`: Contains the Visual Code schema for the rules.
 - `wazuh-logpar-types.json`: Configuration for the engine parser module.
