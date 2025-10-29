@@ -42,6 +42,8 @@ agent_info_init_sync_protocol(const char* module_name, const char* sync_db_path,
 
 EXPORTED void agent_info_set_query_module_function(query_module_callback_t query_module_callback);
 
+EXPORTED bool agent_info_parse_response(const unsigned char* data, size_t length);
+
 #ifdef __cplusplus
 }
 #endif

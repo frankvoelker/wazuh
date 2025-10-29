@@ -188,6 +188,21 @@ void agent_info_init_sync_protocol(const char* module_name, const char* sync_db_
     g_mq_functions = mq_funcs;
 }
 
+bool agent_info_parse_response(const unsigned char* data, size_t length)
+{
+    if (g_agent_info_impl)
+    {
+        return g_agent_info_impl->parseResponseBuffer(data, length);
+    }
+
+    if (g_log_callback)
+    {
+        g_log_callback(LOG_ERROR, "agent_info_parse_response: Sync protocol not initialized", "agent-info");
+    }
+
+    return false;
+}
+
 #ifdef __cplusplus
 }
 #endif

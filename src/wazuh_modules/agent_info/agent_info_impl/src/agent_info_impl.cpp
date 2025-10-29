@@ -1049,3 +1049,13 @@ bool AgentInfoImpl::coordinateModules(const std::string& table)
         return false;
     }
 }
+
+bool AgentInfoImpl::parseResponseBuffer(const uint8_t* data, size_t length)
+{
+    if (m_spSyncProtocol)
+    {
+        return m_spSyncProtocol->parseResponseBuffer(data, length);
+    }
+
+    return false;
+}

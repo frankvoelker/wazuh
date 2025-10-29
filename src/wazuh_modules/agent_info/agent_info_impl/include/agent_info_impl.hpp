@@ -87,6 +87,12 @@ class AgentInfoImpl
         /// @return true if coordination was successful, false otherwise
         bool coordinateModules(const std::string& table);
 
+        /// @brief Parse a sync response buffer
+        /// @param data Pointer to the data buffer
+        /// @param length Length of the data buffer
+        /// @return true if parsing was successful, false otherwise
+        bool parseResponseBuffer(const uint8_t* data, size_t length);
+
     private:
         /// @brief Update the global metadata provider with current agent metadata
         /// @param agentMetadata Agent metadata JSON
