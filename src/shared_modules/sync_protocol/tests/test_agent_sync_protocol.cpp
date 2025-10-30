@@ -2757,7 +2757,8 @@ TEST_F(AgentSyncProtocolTest, SynchronizeMetadataOrGroupsWithMetadataDeltaMode)
                           Mode::METADATA_DELTA,
                           std::chrono::seconds(max_timeout),
                           retries,
-                          maxEps
+                          maxEps,
+                          12345 // globalVersion
                       );
         EXPECT_TRUE(result);
     });
@@ -2828,7 +2829,8 @@ TEST_F(AgentSyncProtocolTest, SynchronizeMetadataOrGroupsWithMetadataCheckMode)
                           Mode::METADATA_CHECK,
                           std::chrono::seconds(max_timeout),
                           retries,
-                          maxEps
+                          maxEps,
+                          12345 // globalVersion
                       );
         EXPECT_TRUE(result);
     });
@@ -2899,7 +2901,8 @@ TEST_F(AgentSyncProtocolTest, SynchronizeMetadataOrGroupsWithGroupDeltaMode)
                           Mode::GROUP_DELTA,
                           std::chrono::seconds(max_timeout),
                           retries,
-                          maxEps
+                          maxEps,
+                          12345 // globalVersion
                       );
         EXPECT_TRUE(result);
     });
@@ -2970,7 +2973,8 @@ TEST_F(AgentSyncProtocolTest, SynchronizeMetadataOrGroupsWithGroupCheckMode)
                           Mode::GROUP_CHECK,
                           std::chrono::seconds(max_timeout),
                           retries,
-                          maxEps
+                          maxEps,
+                          12345 // globalVersion
                       );
         EXPECT_TRUE(result);
     });
@@ -3035,7 +3039,8 @@ TEST_F(AgentSyncProtocolTest, SynchronizeMetadataOrGroupsWithInvalidMode)
                       Mode::DELTA,
                       std::chrono::seconds(min_timeout),
                       retries,
-                      maxEps
+                      maxEps,
+                      12345 // globalVersion
                   );
 
     EXPECT_FALSE(result);
@@ -3060,7 +3065,8 @@ TEST_F(AgentSyncProtocolTest, SynchronizeMetadataOrGroupsWithFailedQueueStart)
                       Mode::METADATA_DELTA,
                       std::chrono::seconds(min_timeout),
                       retries,
-                      maxEps
+                      maxEps,
+                      12345 // globalVersion
                   );
 
     EXPECT_FALSE(result);
@@ -3085,7 +3091,8 @@ TEST_F(AgentSyncProtocolTest, SynchronizeMetadataOrGroupsStartAckTimeout)
                       Mode::METADATA_CHECK,
                       std::chrono::seconds(min_timeout),
                       retries,
-                      maxEps
+                      maxEps,
+                      12345 // globalVersion
                   );
 
     EXPECT_FALSE(result);
@@ -3112,7 +3119,8 @@ TEST_F(AgentSyncProtocolTest, SynchronizeMetadataOrGroupsEndAckTimeout)
                           Mode::GROUP_DELTA,
                           std::chrono::seconds(max_timeout),
                           retries,
-                          maxEps
+                          maxEps,
+                          12345 // globalVersion
                       );
         EXPECT_FALSE(result);
     });
@@ -3162,7 +3170,8 @@ TEST_F(AgentSyncProtocolTest, SynchronizeMetadataOrGroupsWithStartAckError)
                           Mode::METADATA_DELTA,
                           std::chrono::seconds(max_timeout),
                           retries,
-                          maxEps
+                          maxEps,
+                          12345 // globalVersion
                       );
         EXPECT_FALSE(result);
     });
@@ -3210,7 +3219,8 @@ TEST_F(AgentSyncProtocolTest, SynchronizeMetadataOrGroupsWithEndAckError)
                           Mode::GROUP_CHECK,
                           std::chrono::seconds(max_timeout),
                           retries,
-                          maxEps
+                          maxEps,
+                          12345 // globalVersion
                       );
         EXPECT_FALSE(result);
     });
