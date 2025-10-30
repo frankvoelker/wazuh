@@ -1,6 +1,7 @@
 #ifndef _AGENT_INFO_H
 #define _AGENT_INFO_H
 
+#include <stdbool.h>
 #include "agent_sync_protocol_c_interface_types.h"
 #include "logging_helper.h"
 
